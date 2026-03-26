@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% block title %}Mi carrito | Indumentaria NB{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-custom">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Inicio</a></li>
+                <li class="breadcrumb-item active">Mi carrito</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5">
+    <h2 class="fw-bold mb-4" style="color: #1a1a2e;">
+        <i class="bi bi-bag me-2 text-accent"></i>Mi carrito
+        {% if cart.total_items > 0 %}
+        <span class="badge rounded-pill bg-danger ms-2 fs-6">{{ cart.total_items }} artículo{{ cart.total_items|pluralize:"s" }}</span>
+        {% endif %}
+    </h2>
+
+    {% if items %}
+    <div class="row g-4">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+                <div class="card-body p-0">
+                    {% for item in items %}
+                    <div class="cart-item d-flex gap-3 p-4 {% if not forloop.last %}border-bottom{% endif %} align-items-start">
+                        <!-- Image -->
+                        <div style="width: 100px; height: 120px; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: #f8f9fa;">
+                            {% if item.variant.product.main_image %}
+                            <img src="{{ item.variant.product.main_image.image.url }}"
+                                 alt="{{ item.variant.product.name }}"
+                                 class="w-100 h-100" style="object-fit: cover;">
+                            {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                <i class="bi bi-image text-muted fs-3"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Info -->
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <a href="{{ item.variant.product.get_absolute_url }}"
+                                       class="text-decoration-none fw-bold text-dark fs-6">
+                                        {{ item.variant.product.name }}
+                                    </a>
+                                    <div class="mt-1 d-flex gap-2 flex-wrap">
+                                        <span class="badge rounded-pill" style="background: #f0f0f0; color: #555; font-size: 0.75rem;">
+                                            Talla: {{ item.variant.size.name }}
+                                        </span>
+                                        <span class="badge rounded-pill d-flex align-items-center gap-1" style="background: #f0f0f0; color: #555; font-size: 0.75rem;">
+                                            <span style="display: inline-block; width: 12px; height: 12px; background: {{ item.variant.color.hex_code }}; border-radius: 50%; border: 1px solid #ccc;"></span>
+                                            {{ item.variant.color.name }}
+                                        </span>
+                                    </div>
+                                    <div class="mt-2">
+                                        <span class="fw-bold" style="color: #e94560; font-size: 1.1rem;">
+                                            ${{ item.variant.product.current_price }}
+                                        </span>
+                                        <span class="text-muted small ms-1">por unidad</span>
+                                    </div>
+                                </div>
+                                <!-- Remove button -->
+                                <form method="post" action="{% url 'cart_remove' %}" class="ms-2">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="item_id" value="{{ item.pk }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius: 8px;" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Quantity Controls -->
+                            <div class="d-flex align-items-center justify-content-between mt-3 flex-wrap gap-2">
+                                <form method="post" action="{% url 'cart_update' %}" class="d-flex align-items-center gap-2">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="item_id" value="{{ item.pk }}">
+                                    <div class="input-group" style="max-width: 130px;">
+                                        <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}"
+                                                class="btn btn-outline-secondary btn-sm" style="border-radius: 6px 0 0 6px;">
+                                            <i class="bi bi-dash"></i>
+                                        </button>
+                                        <span class="input-group-text fw-bold bg-white px-3">{{ item.quantity }}</span>
+                                        <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}"
+                                                class="btn btn-outline-secondary btn-sm" style="border-radius: 0 6px 6px 0;">
+                                            <i class="bi bi-plus"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                                <span class="fw-bold fs-5" style="color: #1a1a2e;">
+                                    ${{ item.subtotal }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="card-footer bg-light border-0 p-3 d-flex justify-content-between">
+                    <a href="{% url 'product_list' %}" class="btn btn-sm btn-outline-dark" style="border-radius: 8px;">
+                        <i class="bi bi-arrow-left me-1"></i>Seguir comprando
+                    </a>
+                    <a href="{% url 'cart_clear' %}" class="btn btn-sm btn-outline-danger" style="border-radius: 8px;"
+                       onclick="return confirm('¿Vaciar el carrito?')">
+                        <i class="bi bi-trash me-1"></i>Vaciar carrito
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm sticky-top" style="border-radius: 16px; top: 80px;">
+                <div class="card-header border-0 py-3" style="background: #1a1a2e; color: white; border-radius: 16px 16px 0 0;">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-receipt me-2"></i>Resumen del pedido</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Subtotal ({{ cart.total_items }} artículo{{ cart.total_items|pluralize:"s" }})</span>
+                        <span class="fw-bold">${{ cart.subtotal }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Envío</span>
+                        <span class="fw-bold">
+                            {% if cart.subtotal >= 50 %}
+                                <span class="text-success">Gratis</span>
+                            {% else %}
+                                $3.99
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if cart.subtotal < 50 %}
+                    <div class="alert alert-info py-2 px-3 small">
+                        <i class="bi bi-truck me-1"></i>
+                        Te faltan <strong>${{ cart.subtotal|floatformat:2 }}</strong> para el envío gratis.
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success py-2 px-3 small">
+                        <i class="bi bi-check-circle me-1"></i>¡Tienes envío gratis!
+                    </div>
+                    {% endif %}
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fw-bold fs-5">Total</span>
+                        <span class="fw-bold fs-5" style="color: #e94560;">
+                            ${% if cart.subtotal >= 50 %}{{ cart.subtotal }}{% else %}{{ cart.subtotal|add:"3.99" }}{% endif %}
+                        </span>
+                    </div>
+                    <a href="{% url 'checkout' %}" class="btn w-100 py-3 fw-bold mb-2" style="background: #e94560; color: white; border-radius: 12px; font-size: 1rem;">
+                        <i class="bi bi-credit-card me-2"></i>Proceder al pago
+                    </a>
+                    <div class="text-center mt-3">
+                        <small class="text-muted d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-shield-lock text-success"></i>
+                            Pago 100% seguro y encriptado
+                        </small>
+                        <div class="d-flex justify-content-center gap-2 mt-2">
+                            <i class="bi bi-credit-card fs-4 text-muted"></i>
+                            <i class="bi bi-paypal fs-4 text-muted"></i>
+                            <i class="bi bi-bank fs-4 text-muted"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="text-center py-5">
+        <div style="width: 120px; height: 120px; background: #f8f9fa; border-radius: 50%; margin: 0 auto 2rem; display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-bag text-muted" style="font-size: 3rem;"></i>
+        </div>
+        <h4 class="text-muted mb-3">Tu carrito está vacío</h4>
+        <p class="text-muted mb-4">¡Descubre nuestros productos y encuentra lo que buscas!</p>
+        <a href="{% url 'product_list' %}" class="btn btn-lg px-5 fw-bold" style="background: #1a1a2e; color: white; border-radius: 12px;">
+            <i class="bi bi-bag me-2"></i>Ir a la tienda
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

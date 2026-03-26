@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex" style="min-height: calc(100vh - 120px);">
+    <!-- Sidebar -->
+    <div class="admin-sidebar" style="width: 240px; flex-shrink: 0;">
+        <div class="px-3 pb-3 border-bottom border-white border-opacity-10 mb-2">
+            <div class="text-white fw-bold">Panel de Gestión</div>
+            <div class="text-white-50 small">{{ user.get_full_name|default:user.username }}</div>
+        </div>
+        <nav class="nav flex-column">
+            <span class="sidebar-heading">PRINCIPAL</span>
+            <a href="{% url 'admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i>Dashboard
+            </a>
+
+            <span class="sidebar-heading mt-3">CATÁLOGO</span>
+            <a href="{% url 'admin_product_list' %}" class="nav-link {% if 'product' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-box"></i>Productos
+            </a>
+            <a href="{% url 'admin_product_add' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_product_add' %}active{% endif %}">
+                <i class="bi bi-plus-circle"></i>Nuevo producto
+            </a>
+            <a href="{% url 'admin_import_excel' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_import_excel' %}active{% endif %}">
+                <i class="bi bi-file-earmark-excel"></i>Importar Excel
+            </a>
+            <a href="{% url 'admin_categories' %}" class="nav-link {% if 'categor' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-tags"></i>Categorías
+            </a>
+
+            <span class="sidebar-heading mt-3">VENTAS</span>
+            <a href="{% url 'admin_orders' %}" class="nav-link {% if 'order' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-bag-check"></i>Pedidos
+            </a>
+
+            <span class="sidebar-heading mt-3">SISTEMA</span>
+            <a href="{% url 'admin:index' %}" class="nav-link" target="_blank">
+                <i class="bi bi-gear"></i>Django Admin
+            </a>
+            <a href="{% url 'home' %}" class="nav-link">
+                <i class="bi bi-shop"></i>Ver tienda
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-grow-1 bg-light">
+        <div class="p-4">
+            {% block admin_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

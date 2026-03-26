@@ -1,0 +1,39 @@
+{% extends 'store/admin/base_admin.html' %}
+{% block title %}{{ title }} | Gestión Indumentaria NB{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{% url 'admin_categories' %}" class="btn btn-sm btn-outline-dark" style="border-radius: 8px;">
+        <i class="bi bi-arrow-left me-1"></i>Volver
+    </a>
+    <h2 class="fw-bold mb-0" style="color: #1a1a2e;">{{ title }}</h2>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-body p-5">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn fw-bold px-4 py-2" style="background: #e94560; color: white; border-radius: 10px;">
+                            <i class="bi bi-check-lg me-2"></i>{{ action }}
+                        </button>
+                        <a href="{% url 'admin_categories' %}" class="btn btn-outline-dark px-4 py-2" style="border-radius: 10px;">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

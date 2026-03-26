@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% block title %}Finalizar pedido | Indumentaria NB{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-custom">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'cart_detail' %}">Carrito</a></li>
+                <li class="breadcrumb-item active">Finalizar pedido</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Steps -->
+    <div class="d-flex justify-content-center mb-5">
+        <div class="d-flex align-items-center gap-0">
+            <div class="text-center">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white mx-auto"
+                     style="width: 36px; height: 36px; background: #28a745;">
+                    <i class="bi bi-check"></i>
+                </div>
+                <div class="small mt-1 text-muted">Carrito</div>
+            </div>
+            <div style="width: 80px; height: 2px; background: #28a745;"></div>
+            <div class="text-center">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white mx-auto"
+                     style="width: 36px; height: 36px; background: #1a1a2e;">2</div>
+                <div class="small mt-1 fw-bold">Datos</div>
+            </div>
+            <div style="width: 80px; height: 2px; background: #dee2e6;"></div>
+            <div class="text-center">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-muted mx-auto"
+                     style="width: 36px; height: 36px; background: #dee2e6;">3</div>
+                <div class="small mt-1 text-muted">Confirmación</div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-4">
+            <!-- Form -->
+            <div class="col-lg-8">
+                <!-- Contact Info -->
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+                    <div class="card-header border-0 py-3 px-4" style="background: #1a1a2e; color: white; border-radius: 16px 16px 0 0;">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-person me-2"></i>Información de contacto</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Nombre *</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Apellidos *</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Correo electrónico *</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Teléfono *</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                <div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Address -->
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+                    <div class="card-header border-0 py-3 px-4" style="background: #1a1a2e; color: white; border-radius: 16px 16px 0 0;">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-geo-alt me-2"></i>Dirección de envío</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Dirección *</label>
+                                {{ form.address }}
+                                {% if form.address.errors %}
+                                <div class="text-danger small mt-1">{{ form.address.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Ciudad *</label>
+                                {{ form.city }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Provincia *</label>
+                                {{ form.state }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Código postal *</label>
+                                {{ form.postal_code }}
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-semibold">País</label>
+                                {{ form.country }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+                    <div class="card-header border-0 py-3 px-4" style="background: #1a1a2e; color: white; border-radius: 16px 16px 0 0;">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-credit-card me-2"></i>Método de pago</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            {% for value, label in form.fields.payment_method.choices %}
+                            <div class="col-md-6">
+                                <div class="form-check border rounded-3 p-3 h-100" style="cursor: pointer;" id="payment-card-{{ forloop.counter }}">
+                                    <input class="form-check-input" type="radio" name="payment_method"
+                                           id="payment-{{ forloop.counter }}" value="{{ value }}"
+                                           {% if form.payment_method.value == value or forloop.first %}checked{% endif %}
+                                           onchange="document.querySelectorAll('.payment-card').forEach(el => el.classList.remove('border-dark')); this.closest('.form-check').classList.add('border-dark');">
+                                    <label class="form-check-label fw-semibold d-block" for="payment-{{ forloop.counter }}" style="cursor: pointer;">
+                                        {% if value == 'tarjeta' %}<i class="bi bi-credit-card me-2 text-accent"></i>
+                                        {% elif value == 'paypal' %}<i class="bi bi-paypal me-2 text-accent"></i>
+                                        {% elif value == 'transferencia' %}<i class="bi bi-bank me-2 text-accent"></i>
+                                        {% else %}<i class="bi bi-cash me-2 text-accent"></i>
+                                        {% endif %}{{ label }}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label fw-semibold">Notas del pedido</label>
+                            {{ form.notes }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm sticky-top" style="border-radius: 16px; top: 80px;">
+                    <div class="card-header border-0 py-3 px-4" style="background: #1a1a2e; color: white; border-radius: 16px 16px 0 0;">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-receipt me-2"></i>Tu pedido</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        {% for item in items %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width: 50px; height: 60px; border-radius: 6px; overflow: hidden; background: #f8f9fa; flex-shrink: 0;">
+                                    {% if item.variant.product.main_image %}
+                                    <img src="{{ item.variant.product.main_image.image.url }}" class="w-100 h-100" style="object-fit: cover;">
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <div class="small fw-bold text-dark">{{ item.variant.product.name }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                        {{ item.variant.size.name }} / {{ item.variant.color.name }}
+                                    </div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                        x{{ item.quantity }}
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="fw-bold small">${{ item.subtotal }}</span>
+                        </div>
+                        {% endfor %}
+
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Subtotal</span>
+                            <span class="fw-bold">${{ cart.subtotal }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Envío</span>
+                            <span class="fw-bold">
+                                {% if shipping_cost == 0 %}
+                                <span class="text-success">Gratis</span>
+                                {% else %}
+                                ${{ shipping_cost }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fw-bold fs-5">Total</span>
+                            <span class="fw-bold fs-5" style="color: #e94560;">${{ total }}</span>
+                        </div>
+
+                        <button type="submit" class="btn w-100 py-3 fw-bold" style="background: #e94560; color: white; border-radius: 12px; font-size: 1rem;">
+                            <i class="bi bi-lock me-2"></i>Confirmar pedido
+                        </button>
+
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                <i class="bi bi-shield-lock text-success me-1"></i>
+                                Pago seguro y encriptado
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

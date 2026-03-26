@@ -1,0 +1,130 @@
+{% extends 'store/admin/base_admin.html' %}
+{% block title %}Importar Excel | Gestión Indumentaria NB{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0" style="color: #1a1a2e;">Importar productos desde Excel</h2>
+    <a href="{% url 'admin_excel_template' %}" class="btn btn-sm btn-success fw-bold" style="border-radius: 8px;">
+        <i class="bi bi-download me-1"></i>Descargar plantilla
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Instructions -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-header border-0 py-3 px-4" style="background: #1a1a2e; color: white; border-radius: 16px 16px 0 0;">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i>Instrucciones</h6>
+            </div>
+            <div class="card-body p-4">
+                <p class="small text-muted mb-3">El archivo Excel debe tener las siguientes columnas en la primera fila:</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered small">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Columna</th>
+                                <th>Requerido</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>nombre</code></td><td><span class="badge bg-danger">Sí</span></td></tr>
+                            <tr><td><code>descripcion</code></td><td><span class="badge bg-danger">Sí</span></td></tr>
+                            <tr><td><code>precio</code></td><td><span class="badge bg-danger">Sí</span></td></tr>
+                            <tr><td><code>precio_descuento</code></td><td><span class="badge bg-secondary">No</span></td></tr>
+                            <tr><td><code>categoria</code></td><td><span class="badge bg-secondary">No</span></td></tr>
+                            <tr><td><code>tallas</code></td><td><span class="badge bg-secondary">No</span></td></tr>
+                            <tr><td><code>colores</code></td><td><span class="badge bg-secondary">No</span></td></tr>
+                            <tr><td><code>stock</code></td><td><span class="badge bg-secondary">No</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info small p-2 mt-2">
+                    <strong>Tallas y colores:</strong> Separa múltiples valores con comas.<br>
+                    Ejemplo: <code>S,M,L,XL</code> / <code>Rojo,Azul,Negro</code>
+                </div>
+                <div class="alert alert-warning small p-2">
+                    <strong>Nota:</strong> Si el producto ya existe (mismo nombre), se actualizarán sus datos.
+                </div>
+                <a href="{% url 'admin_excel_template' %}" class="btn btn-success w-100 mt-2" style="border-radius: 10px;">
+                    <i class="bi bi-file-earmark-excel me-2"></i>Descargar plantilla de ejemplo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-header border-0 py-3 px-4" style="background: #1a1a2e; color: white; border-radius: 16px 16px 0 0;">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-upload me-2"></i>Subir archivo</h6>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        {{ form.excel_file.label_tag }}
+                        {{ form.excel_file }}
+                        {% if form.excel_file.help_text %}
+                        <div class="form-text">{{ form.excel_file.help_text }}</div>
+                        {% endif %}
+                        {% if form.excel_file.errors %}
+                        <div class="text-danger small mt-1">{{ form.excel_file.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn fw-bold px-4 py-2" style="background: #e94560; color: white; border-radius: 10px;">
+                        <i class="bi bi-upload me-2"></i>Importar productos
+                    </button>
+                </form>
+
+                <!-- Results -->
+                {% if results %}
+                <div class="mt-4">
+                    <h6 class="fw-bold mb-3">Resultados de la importación</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <div class="text-center p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25">
+                                <div class="fs-2 fw-bold text-success">{{ results.created }}</div>
+                                <div class="small text-muted">Productos creados</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 rounded-3 bg-info bg-opacity-10 border border-info border-opacity-25">
+                                <div class="fs-2 fw-bold text-info">{{ results.updated }}</div>
+                                <div class="small text-muted">Productos actualizados</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 rounded-3 bg-secondary bg-opacity-10 border border-secondary border-opacity-25">
+                                <div class="fs-2 fw-bold text-secondary">{{ results.rows_processed }}</div>
+                                <div class="small text-muted">Filas procesadas</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if results.errors %}
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading fw-bold"><i class="bi bi-exclamation-triangle me-2"></i>Advertencias ({{ results.errors|length }})</h6>
+                        <ul class="mb-0 small">
+                            {% for error in results.errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    {% if results.created > 0 or results.updated > 0 %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Importación completada: <strong>{{ results.created }}</strong> creados, <strong>{{ results.updated }}</strong> actualizados.
+                    </div>
+                    <a href="{% url 'admin_product_list' %}" class="btn btn-dark" style="border-radius: 8px;">
+                        <i class="bi bi-box me-2"></i>Ver productos importados
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

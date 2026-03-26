@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar sesión | Indumentaria NB{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px; overflow: hidden;">
+                <div class="card-header border-0 py-4 text-center" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);">
+                    <i class="bi bi-person-circle display-5 text-white mb-2"></i>
+                    <h3 class="text-white fw-bold mb-0">Bienvenido/a</h3>
+                    <p class="text-white-50 small mb-0">Inicia sesión en tu cuenta</p>
+                </div>
+                <div class="card-body p-5">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{{ form.username.label }}</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">{{ form.password.label }}</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                        </div>
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger small p-2 mb-3">
+                            {{ form.non_field_errors.0 }}
+                        </div>
+                        {% endif %}
+                        <button type="submit" class="btn w-100 py-3 fw-bold mb-3" style="background: #e94560; color: white; border-radius: 12px; font-size: 1rem;">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+                        </button>
+                    </form>
+                    <hr class="my-4">
+                    <p class="text-center text-muted mb-0">
+                        ¿No tienes cuenta?
+                        <a href="{% url 'register' %}" class="fw-bold text-decoration-none" style="color: #e94560;">Regístrate gratis</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

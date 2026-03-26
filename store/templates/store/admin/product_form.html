@@ -1,0 +1,227 @@
+{% extends 'store/admin/base_admin.html' %}
+{% block title %}{{ title }} | Gestión Indumentaria NB{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{% url 'admin_product_list' %}" class="btn btn-sm btn-outline-dark me-2" style="border-radius: 8px;">
+            <i class="bi bi-arrow-left me-1"></i>Volver
+        </a>
+        <span class="fw-bold fs-5" style="color: #1a1a2e;">{{ title }}</span>
+    </div>
+    {% if product %}
+    <div class="d-flex gap-2">
+        <a href="{{ product.get_absolute_url }}" class="btn btn-sm btn-outline-info" style="border-radius: 8px;" target="_blank">
+            <i class="bi bi-eye me-1"></i>Ver en tienda
+        </a>
+        <a href="{% url 'admin_product_delete' product.pk %}" class="btn btn-sm btn-outline-danger" style="border-radius: 8px;">
+            <i class="bi bi-trash me-1"></i>Eliminar
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" id="product-form">
+    {% csrf_token %}
+    <div class="row g-4">
+        <!-- Main Info -->
+        <div class="col-lg-8">
+            <!-- Basic Info Card -->
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+                <div class="card-header border-0 py-3 px-4" style="background: #1a1a2e; color: white; border-radius: 16px 16px 0 0;">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i>Información básica</h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nombre del producto *</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Descripción *</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Precio ($) *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                {{ form.price }}
+                            </div>
+                            {% if form.price.errors %}<div class="text-danger small mt-1">{{ form.price.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Precio con descuento ($)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                {{ form.discount_price }}
+                            </div>
+                            {% if form.discount_price.errors %}<div class="text-danger small mt-1">{{ form.discount_price.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Categoría</label>
+                            {{ form.category }}
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <div class="form-check mt-2">
+                                {{ form.is_active }}
+                                <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">
+                                    Producto activo (visible en tienda)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mt-2">
+                                {{ form.featured }}
+                                <label class="form-check-label fw-semibold" for="{{ form.featured.id_for_label }}">
+                                    Producto destacado (aparece en inicio)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Images Card -->
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+                <div class="card-header border-0 py-3 px-4" style="background: #1a1a2e; color: white; border-radius: 16px 16px 0 0;">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-images me-2"></i>Imágenes del producto</h6>
+                </div>
+                <div class="card-body p-4">
+                    {% if images %}
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Imágenes actuales</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for img in images %}
+                            <div class="position-relative">
+                                <img src="{{ img.image.url }}" alt=""
+                                     style="width: 100px; height: 110px; object-fit: cover; border-radius: 10px; border: 2px solid {% if img.is_main %}#1a1a2e{% else %}#dee2e6{% endif %};">
+                                {% if img.is_main %}
+                                <span class="position-absolute top-0 start-0 badge rounded-pill bg-dark" style="font-size: 0.6rem; margin: 4px;">Principal</span>
+                                {% endif %}
+                                <a href="{% url 'admin_product_image_delete' img.pk %}"
+                                   class="position-absolute top-0 end-0 btn btn-sm btn-danger"
+                                   style="border-radius: 50%; width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; margin: 4px;"
+                                   onclick="return confirm('¿Eliminar esta imagen?')">
+                                    <i class="bi bi-x" style="font-size: 0.8rem;"></i>
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <label class="form-label fw-semibold">
+                            {% if images %}Añadir más imágenes{% else %}Subir imágenes{% endif %}
+                        </label>
+                        <input type="file" name="images" class="form-control" multiple accept="image/*" id="images-input">
+                        <div class="form-text">Puedes seleccionar múltiples imágenes. La primera imagen será la principal si no hay otras.</div>
+                        <!-- Preview -->
+                        <div id="image-preview" class="d-flex flex-wrap gap-2 mt-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Variants Card -->
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+                <div class="card-header border-0 py-3 px-4" style="background: #1a1a2e; color: white; border-radius: 16px 16px 0 0;">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-grid me-2"></i>Variantes (Tallas / Colores / Stock)</h6>
+                </div>
+                <div class="card-body p-4">
+                    {{ formset.management_form }}
+                    <div id="variants-container">
+                        {% for variant_form in formset %}
+                        <div class="variant-form row g-2 mb-3 align-items-end p-3 bg-light rounded-3 {% if variant_form.instance.pk %}border border-success border-opacity-25{% endif %}">
+                            {% if variant_form.instance.pk %}
+                            <div class="col-12 mb-1">
+                                <span class="badge bg-success rounded-pill small">Variante guardada</span>
+                                <span class="text-muted small ms-2">{{ variant_form.instance }}</span>
+                            </div>
+                            {% endif %}
+                            {{ variant_form.id }}
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Talla</label>
+                                {{ variant_form.size }}
+                                {% if variant_form.size.errors %}<div class="text-danger small">{{ variant_form.size.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Color</label>
+                                {{ variant_form.color }}
+                                {% if variant_form.color.errors %}<div class="text-danger small">{{ variant_form.color.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Stock</label>
+                                {{ variant_form.stock }}
+                                {% if variant_form.stock.errors %}<div class="text-danger small">{{ variant_form.stock.errors.0 }}</div>{% endif %}
+                            </div>
+                            {% if variant_form.can_delete %}
+                            <div class="col-md-1 d-flex align-items-end">
+                                <div class="form-check">
+                                    {{ variant_form.DELETE }}
+                                    <label class="form-check-label text-danger small" for="{{ variant_form.DELETE.id_for_label }}" title="Marcar para eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </label>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-muted small mt-2">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Añade una variante por cada combinación de talla, color y stock disponible.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm sticky-top" style="border-radius: 16px; top: 80px;">
+                <div class="card-body p-4">
+                    <button type="submit" class="btn w-100 fw-bold py-3 mb-2" style="background: #e94560; color: white; border-radius: 12px;">
+                        <i class="bi bi-check-lg me-2"></i>{{ action }}
+                    </button>
+                    <a href="{% url 'admin_product_list' %}" class="btn btn-outline-dark w-100 py-2" style="border-radius: 12px;">
+                        <i class="bi bi-x me-2"></i>Cancelar
+                    </a>
+
+                    {% if product %}
+                    <hr>
+                    <div class="small text-muted">
+                        <div class="mb-1"><strong>Creado:</strong> {{ product.created_at|date:"d/m/Y H:i" }}</div>
+                        <div class="mb-1"><strong>Actualizado:</strong> {{ product.updated_at|date:"d/m/Y H:i" }}</div>
+                        <div><strong>Slug:</strong> {{ product.slug }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Image preview
+document.getElementById('images-input').addEventListener('change', function() {
+    const preview = document.getElementById('image-preview');
+    preview.innerHTML = '';
+    Array.from(this.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const div = document.createElement('div');
+            div.style.cssText = 'position: relative; width: 80px; height: 90px;';
+            div.innerHTML = `<img src="${e.target.result}" style="width:80px; height:90px; object-fit:cover; border-radius: 8px; border: 2px solid #dee2e6;">`;
+            preview.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+    });
+});
+</script>
+{% endblock %}

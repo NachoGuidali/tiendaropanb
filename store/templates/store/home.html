@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Indumentaria NB - Tu tienda de moda online{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section position-relative overflow-hidden" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height: 80vh; display: flex; align-items: center;">
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-white py-5">
+                <span class="badge bg-danger mb-3 px-3 py-2" style="font-size: 0.85rem; letter-spacing: 1px;">NUEVA COLECCIÓN 2026</span>
+                <h1 class="display-4 fw-bold mb-4" style="line-height: 1.2;">
+                    Viste con<br>
+                    <span style="color: #e94560;">estilo</span> y<br>
+                    confianza
+                </h1>
+                <p class="lead mb-4 text-white-75">
+                    Descubre las últimas tendencias en moda. Ropa de calidad para cada ocasión, a precios que te sorprenderán.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'product_list' %}" class="btn btn-lg px-4 py-3 fw-bold" style="background: #e94560; color: white; border-radius: 10px;">
+                        <i class="bi bi-bag me-2"></i>Comprar ahora
+                    </a>
+                    <a href="{% url 'product_list' %}?sort=-created_at" class="btn btn-lg px-4 py-3 fw-bold" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 10px;">
+                        Novedades
+                    </a>
+                </div>
+                <div class="row mt-5 text-center g-3">
+                    <div class="col-4">
+                        <div class="p-2">
+                            <div class="fw-bold fs-4" style="color: #f4b942;">+500</div>
+                            <div class="small text-white-50">Productos</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2">
+                            <div class="fw-bold fs-4" style="color: #f4b942;">99%</div>
+                            <div class="small text-white-50">Satisfacción</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2">
+                            <div class="fw-bold fs-4" style="color: #f4b942;">48h</div>
+                            <div class="small text-white-50">Entrega</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-flex justify-content-end">
+                <div style="width:420px; height:500px; background: rgba(255,255,255,0.05); border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.1);">
+                    <i class="bi bi-bag-heart text-white-25" style="font-size: 10rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="section-title">Nuestras categorías</h2>
+            <div class="section-divider"></div>
+        </div>
+        <div class="row g-3 justify-content-center">
+            {% for category in categories %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'product_list' %}?category={{ category.slug }}" class="text-decoration-none">
+                    <div class="card border-0 text-center h-100 category-card" style="border-radius: 16px; overflow: hidden; transition: all 0.3s; box-shadow: 0 2px 15px rgba(0,0,0,0.07);">
+                        <div style="height: 100px; background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%); display: flex; align-items: center; justify-content: center;">
+                            {% if category.image %}
+                            <img src="{{ category.image.url }}" alt="{{ category.name }}" style="height:80px; width:100%; object-fit: cover;">
+                            {% else %}
+                            <i class="bi bi-tag text-white" style="font-size: 2.5rem; opacity: 0.7;"></i>
+                            {% endif %}
+                        </div>
+                        <div class="card-body py-2">
+                            <span class="fw-600 text-dark small">{{ category.name }}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-muted">
+                <p>No hay categorías disponibles aún.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+{% if featured_products %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title mb-0">Productos destacados</h2>
+                <div class="section-divider ms-0 mt-2"></div>
+            </div>
+            <a href="{% url 'product_list' %}" class="btn btn-outline-dark btn-sm rounded-pill px-4">
+                Ver todos <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                {% include 'store/partials/product_card.html' with product=product %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Banner CTA -->
+<section class="py-5" style="background: linear-gradient(135deg, #e94560 0%, #c73652 100%);">
+    <div class="container text-center text-white">
+        <h2 class="display-6 fw-bold mb-3">¡Envío gratis en pedidos superiores a 50$!</h2>
+        <p class="lead mb-4 opacity-75">Aprovecha nuestras ofertas y recibe tu pedido en 24-48 horas</p>
+        <a href="{% url 'product_list' %}" class="btn btn-lg btn-light px-5 fw-bold" style="color: #e94560; border-radius: 10px;">
+            <i class="bi bi-lightning me-2"></i>Ver ofertas
+        </a>
+    </div>
+</section>
+
+<!-- New Arrivals -->
+{% if new_arrivals %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title mb-0">Últimas novedades</h2>
+                <div class="section-divider ms-0 mt-2"></div>
+            </div>
+            <a href="{% url 'product_list' %}?sort=-created_at" class="btn btn-outline-dark btn-sm rounded-pill px-4">
+                Ver todos <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for product in new_arrivals %}
+            <div class="col-6 col-md-4 col-lg-3">
+                {% include 'store/partials/product_card.html' with product=product %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="p-4">
+                    <i class="bi bi-truck display-4 text-accent mb-3"></i>
+                    <h5 class="fw-bold">Envío rápido</h5>
+                    <p class="text-muted small">Entrega en todo el país. Gratis desde $50.000.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4">
+                    <i class="bi bi-arrow-return-left display-4 text-accent mb-3"></i>
+                    <h5 class="fw-bold">Devoluciones fáciles</h5>
+                    <p class="text-muted small">30 días para devolver tu compra sin preguntas.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4">
+                    <i class="bi bi-shield-lock display-4 text-accent mb-3"></i>
+                    <h5 class="fw-bold">Pago seguro</h5>
+                    <p class="text-muted small">Tus datos están protegidos con encriptación SSL.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4">
+                    <i class="bi bi-headset display-4 text-accent mb-3"></i>
+                    <h5 class="fw-bold">Soporte 24/7</h5>
+                    <p class="text-muted small">Estamos aquí para ayudarte cuando lo necesites.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.12) !important;
+    }
+    .text-white-75 { color: rgba(255,255,255,0.75); }
+    .text-white-25 { color: rgba(255,255,255,0.25); }
+    .fw-600 { font-weight: 600; }
+</style>
+{% endblock %}

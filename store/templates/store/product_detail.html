@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} | Indumentaria NB{% endblock %}
+{% block meta_description %}{{ product.description|truncatewords:20 }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-custom">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Tienda</a></li>
+                {% if product.category %}
+                <li class="breadcrumb-item">
+                    <a href="{% url 'product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+                </li>
+                {% endif %}
+                <li class="breadcrumb-item active">{{ product.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <!-- Product Images -->
+        <div class="col-lg-6">
+            <!-- Main Image -->
+            <div class="mb-3" style="border-radius: 16px; overflow: hidden; height: 480px; background: #f8f9fa;">
+                {% if product.main_image %}
+                <img src="{{ product.main_image.image.url }}" alt="{{ product.name }}"
+                     id="mainImage"
+                     class="w-100 h-100" style="object-fit: cover; cursor: zoom-in;" loading="eager">
+                {% else %}
+                <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+                    <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                </div>
+                {% endif %}
+            </div>
+            <!-- Thumbnails -->
+            {% if images.count > 1 %}
+            <div class="d-flex gap-2 flex-wrap">
+                {% for img in images %}
+                <div class="thumb-img {% if img.is_main %}active-thumb{% endif %}"
+                     onclick="changeImage('{{ img.image.url }}', this)"
+                     style="width:80px; height:80px; border-radius: 8px; overflow: hidden; cursor: pointer;
+                            border: 2px solid {% if img.is_main %}#1a1a2e{% else %}#dee2e6{% endif %}; flex-shrink: 0;">
+                    <img src="{{ img.image.url }}" alt="{{ product.name }}" class="w-100 h-100" style="object-fit: cover;">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-lg-6">
+            {% if product.category %}
+            <div class="mb-2">
+                <a href="{% url 'product_list' %}?category={{ product.category.slug }}" class="badge rounded-pill text-decoration-none" style="background: #f0f0f0; color: #666; padding: 6px 14px; font-size: 0.8rem;">
+                    {{ product.category.name }}
+                </a>
+            </div>
+            {% endif %}
+
+            <h1 class="fw-bold mb-2" style="font-size: 1.8rem; color: #1a1a2e;">{{ product.name }}</h1>
+
+            <!-- Price -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="fs-2 fw-bold" style="color: #e94560;">${{ product.current_price }}</span>
+                {% if product.discount_price %}
+                <span class="fs-5 text-muted text-decoration-line-through">${{ product.price }}</span>
+                <span class="badge rounded-pill bg-danger fs-6">-{{ product.discount_percentage }}%</span>
+                {% endif %}
+            </div>
+
+            <!-- Stock Indicator -->
+            <div class="mb-3">
+                {% if product.total_stock > 10 %}
+                <span class="badge rounded-pill bg-success px-3 py-2"><i class="bi bi-check-circle me-1"></i>En stock</span>
+                {% elif product.total_stock > 0 %}
+                <span class="badge rounded-pill bg-warning text-dark px-3 py-2">
+                    <i class="bi bi-exclamation-circle me-1"></i>Últimas {{ product.total_stock }} unidades
+                </span>
+                {% else %}
+                <span class="badge rounded-pill bg-secondary px-3 py-2"><i class="bi bi-x-circle me-1"></i>Agotado</span>
+                {% endif %}
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Add to Cart Form -->
+            <form method="post" action="{% url 'cart_add' %}" id="add-to-cart-form">
+                {% csrf_token %}
+                <input type="hidden" name="variant_id" id="selected-variant-id" value="">
+
+                <!-- Size Selector -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="fw-bold text-dark">Talla</label>
+                        <a href="#" class="small text-muted" data-bs-toggle="modal" data-bs-target="#sizeGuideModal">
+                            <i class="bi bi-rulers me-1"></i>Guía de tallas
+                        </a>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2" id="size-options">
+                        {% for size in sizes %}
+                        <input type="radio" class="btn-check" name="size_selection" id="size-{{ size.pk }}" value="{{ size.pk }}" autocomplete="off">
+                        <label class="btn btn-outline-dark" for="size-{{ size.pk }}" style="border-radius: 8px; min-width: 50px; font-weight: 600;">
+                            {{ size.name }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Color Selector -->
+                <div class="mb-4">
+                    <label class="fw-bold text-dark mb-2 d-block">Color: <span id="selected-color-name" class="fw-normal text-muted">Selecciona un color</span></label>
+                    <div class="d-flex flex-wrap gap-3" id="color-options">
+                        {% for color in colors %}
+                        <div class="color-option" data-color-id="{{ color.pk }}" data-color-name="{{ color.name }}">
+                            <input type="radio" class="btn-check" name="color_selection" id="color-{{ color.pk }}" value="{{ color.pk }}" autocomplete="off">
+                            <label for="color-{{ color.pk }}" title="{{ color.name }}"
+                                style="display: inline-block; width: 36px; height: 36px; background: {{ color.hex_code }}; border-radius: 50%; cursor: pointer;
+                                       border: 3px solid transparent; transition: all 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Quantity -->
+                <div class="mb-4">
+                    <label class="fw-bold text-dark mb-2 d-block">Cantidad</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="input-group" style="max-width: 140px;">
+                            <button type="button" class="btn btn-outline-secondary" onclick="changeQty(-1)" style="border-radius: 8px 0 0 8px;">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <input type="number" name="quantity" id="qty-input" class="form-control text-center fw-bold" value="1" min="1" max="99" style="border-left: 0; border-right: 0;">
+                            <button type="button" class="btn btn-outline-secondary" onclick="changeQty(1)" style="border-radius: 0 8px 8px 0;">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+                        <span id="stock-info" class="small text-muted"></span>
+                    </div>
+                </div>
+
+                <!-- Add to Cart Button -->
+                <div class="d-grid gap-2">
+                    <button type="submit" id="add-to-cart-btn" class="btn btn-lg fw-bold py-3" style="background: #1a1a2e; color: white; border-radius: 12px;" disabled>
+                        <i class="bi bi-bag-plus me-2"></i>Añadir al carrito
+                    </button>
+                    <a href="{% url 'cart_detail' %}" class="btn btn-outline-secondary btn-lg py-3" style="border-radius: 12px;">
+                        <i class="bi bi-bag me-2"></i>Ver carrito
+                    </a>
+                </div>
+            </form>
+
+            <hr class="my-4">
+
+            <!-- Features -->
+            <div class="row g-3 text-center">
+                <div class="col-4">
+                    <i class="bi bi-truck text-accent fs-4"></i>
+                    <div class="small text-muted mt-1">Envío gratis<br>desde 50$</div>
+                </div>
+                <div class="col-4">
+                    <i class="bi bi-arrow-return-left text-accent fs-4"></i>
+                    <div class="small text-muted mt-1">Devolución<br>30 días</div>
+                </div>
+                <div class="col-4">
+                    <i class="bi bi-shield-check text-accent fs-4"></i>
+                    <div class="small text-muted mt-1">Pago<br>seguro</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Description -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <ul class="nav nav-tabs border-0" id="productTabs">
+                <li class="nav-item">
+                    <button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#description">
+                        Descripción
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#details">
+                        Detalles del producto
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content border border-top-0 p-4" style="border-radius: 0 0 12px 12px;">
+                <div class="tab-pane fade show active" id="description">
+                    <p class="mb-0" style="line-height: 1.8;">{{ product.description }}</p>
+                </div>
+                <div class="tab-pane fade" id="details">
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr><th>Categoría</th><td>{{ product.category.name|default:"Sin categoría" }}</td></tr>
+                            <tr><th>Tallas disponibles</th><td>{% for size in sizes %}{{ size.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+                            <tr><th>Colores disponibles</th><td>{% for color in colors %}{{ color.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+                            <tr><th>Referencia</th><td>{{ product.slug }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="mt-5">
+        <h3 class="section-title mb-1">Productos relacionados</h3>
+        <div class="section-divider ms-0"></div>
+        <div class="row g-4">
+            {% for related in related_products %}
+            <div class="col-6 col-md-3">
+                {% include 'store/partials/product_card.html' with product=related %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Size Guide Modal -->
+<div class="modal fade" id="sizeGuideModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #1a1a2e; color: white;">
+                <h5 class="modal-title"><i class="bi bi-rulers me-2"></i>Guía de tallas</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered text-center">
+                    <thead class="table-dark">
+                        <tr><th>Talla</th><th>Pecho (cm)</th><th>Cintura (cm)</th><th>Cadera (cm)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>XS</td><td>82-86</td><td>62-66</td><td>88-92</td></tr>
+                        <tr><td>S</td><td>86-90</td><td>66-70</td><td>92-96</td></tr>
+                        <tr><td>M</td><td>90-94</td><td>70-74</td><td>96-100</td></tr>
+                        <tr><td>L</td><td>94-98</td><td>74-78</td><td>100-104</td></tr>
+                        <tr><td>XL</td><td>98-104</td><td>78-84</td><td>104-110</td></tr>
+                        <tr><td>XXL</td><td>104-110</td><td>84-90</td><td>110-116</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const variants = [
+    {% for variant in variants %}
+    {
+        id: {{ variant.pk }},
+        size_id: {{ variant.size.pk }},
+        color_id: {{ variant.color.pk }},
+        stock: {{ variant.stock }}
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+
+let selectedSize = null;
+let selectedColor = null;
+
+function updateVariant() {
+    const btn = document.getElementById('add-to-cart-btn');
+    const variantInput = document.getElementById('selected-variant-id');
+    const stockInfo = document.getElementById('stock-info');
+    const qtyInput = document.getElementById('qty-input');
+
+    if (!selectedSize || !selectedColor) {
+        btn.disabled = true;
+        variantInput.value = '';
+        stockInfo.textContent = '';
+        return;
+    }
+
+    const variant = variants.find(v => v.size_id === selectedSize && v.color_id === selectedColor);
+
+    if (variant && variant.stock > 0) {
+        variantInput.value = variant.id;
+        btn.disabled = false;
+        btn.style.background = '#1a1a2e';
+        stockInfo.innerHTML = `<span class="text-success"><i class="bi bi-check-circle me-1"></i>${variant.stock} disponibles</span>`;
+        qtyInput.max = variant.stock;
+        if (parseInt(qtyInput.value) > variant.stock) qtyInput.value = variant.stock;
+    } else {
+        variantInput.value = '';
+        btn.disabled = true;
+        btn.style.background = '#999';
+        stockInfo.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle me-1"></i>Sin stock para esta combinación</span>';
+    }
+}
+
+// Size selection
+document.querySelectorAll('input[name="size_selection"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        selectedSize = parseInt(this.value);
+        updateVariant();
+    });
+});
+
+// Color selection
+document.querySelectorAll('input[name="color_selection"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        selectedColor = parseInt(this.value);
+        const colorName = this.closest('.color-option').dataset.colorName;
+        document.getElementById('selected-color-name').textContent = colorName;
+        // Update label border
+        document.querySelectorAll('input[name="color_selection"]').forEach(r => {
+            r.nextElementSibling.style.border = '3px solid transparent';
+        });
+        this.nextElementSibling.style.border = '3px solid #1a1a2e';
+        updateVariant();
+    });
+});
+
+function changeQty(delta) {
+    const input = document.getElementById('qty-input');
+    let val = parseInt(input.value) + delta;
+    if (val < 1) val = 1;
+    if (val > parseInt(input.max || 99)) val = parseInt(input.max || 99);
+    input.value = val;
+}
+
+function changeImage(url, el) {
+    document.getElementById('mainImage').src = url;
+    document.querySelectorAll('.thumb-img').forEach(t => {
+        t.style.borderColor = '#dee2e6';
+    });
+    el.style.borderColor = '#1a1a2e';
+}
+
+// Form validation
+document.getElementById('add-to-cart-form').addEventListener('submit', function(e) {
+    if (!selectedSize) {
+        e.preventDefault();
+        alert('Por favor selecciona una talla');
+        return;
+    }
+    if (!selectedColor) {
+        e.preventDefault();
+        alert('Por favor selecciona un color');
+        return;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Mis pedidos | Indumentaria NB{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-custom">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'profile' %}">Mi perfil</a></li>
+                <li class="breadcrumb-item active">Mis pedidos</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5">
+    <h2 class="fw-bold mb-4" style="color: #1a1a2e;">
+        <i class="bi bi-bag-check me-2 text-accent"></i>Mis pedidos
+    </h2>
+
+    {% if page_obj.object_list %}
+    <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="px-4 py-3">Número</th>
+                            <th>Artículos</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in page_obj %}
+                        <tr>
+                            <td class="px-4 fw-bold" style="color: #1a1a2e;">#{{ order.order_number }}</td>
+                            <td class="small text-muted">{{ order.items.count }} artículo{{ order.items.count|pluralize:"s" }}</td>
+                            <td class="fw-bold" style="color: #e94560;">${{ order.total }}</td>
+                            <td>
+                                <span class="badge rounded-pill px-2 py-1
+                                    {% if order.status == 'entregado' %}bg-success
+                                    {% elif order.status == 'enviado' %}bg-info
+                                    {% elif order.status == 'confirmado' %}bg-primary
+                                    {% elif order.status == 'cancelado' %}bg-danger
+                                    {% else %}bg-warning text-dark{% endif %}" style="font-size: 0.75rem;">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-muted small">{{ order.created_at|date:"d/m/Y" }}</td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'order_detail_account' order.order_number %}" class="btn btn-sm btn-outline-dark" style="border-radius: 6px;">
+                                    <i class="bi bi-eye me-1"></i>Ver
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}"><i class="bi bi-chevron-left"></i></a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}"><i class="bi bi-chevron-right"></i></a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5">
+        <div style="width: 100px; height: 100px; background: #f8f9fa; border-radius: 50%; margin: 0 auto 2rem; display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-bag text-muted" style="font-size: 2.5rem;"></i>
+        </div>
+        <h4 class="text-muted mb-3">Aún no tienes pedidos</h4>
+        <p class="text-muted mb-4">¡Empieza a explorar nuestra tienda!</p>
+        <a href="{% url 'product_list' %}" class="btn btn-lg px-5 fw-bold" style="background: #1a1a2e; color: white; border-radius: 12px;">
+            <i class="bi bi-bag me-2"></i>Ir a la tienda
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
